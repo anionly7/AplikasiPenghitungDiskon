@@ -1,5 +1,7 @@
 
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 import javax.swing.JOptionPane;
 
 /*
@@ -181,12 +183,6 @@ public class PenghitungDiskonFrame extends javax.swing.JFrame {
         labelTotalAkhir.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         labelTotalAkhir.setText("Harga Akhir");
 
-        txtPenghematan.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtPenghematanActionPerformed(evt);
-            }
-        });
-
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -360,27 +356,37 @@ public class PenghitungDiskonFrame extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtPenghematanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPenghematanActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtPenghematanActionPerformed
-
     private void btnHitungActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHitungActionPerformed
         try {
-            double hargaAsli = Double.parseDouble(txtHargaAsli.getText());
+            // Ambil input harga dari textfield
+            String inputHarga = txtHargaAsli.getText().trim();
+
+            // Siapkan format untuk membaca angka dengan titik sebagai pemisah ribuan
+            DecimalFormatSymbols symbols = new DecimalFormatSymbols();
+            symbols.setGroupingSeparator('.');
+            symbols.setDecimalSeparator(',');
+            DecimalFormat dfParse = new DecimalFormat("#,###");
+            dfParse.setDecimalFormatSymbols(symbols);
+
+            // Parsing string seperti "1.100.000" menjadi angka double
+            Number number = dfParse.parse(inputHarga);
+            double hargaAsli = number.doubleValue();
+
+            // Ambil diskon dari combo box
             String diskonStr = (String) cmbDiskon.getSelectedItem();
             int diskonCombo = 0;
-
             if (diskonStr != null && !diskonStr.equals("Pilih")) {
                 diskonCombo = Integer.parseInt(diskonStr.replace("%", ""));
             }
+
+            // Ambil nilai slider
             int diskonSlider = sliderDiskon.getValue();
             int diskon = Math.max(diskonCombo, diskonSlider); // pilih yang lebih besar
-        
-            // Kupon diskon tambahan (total 4 kupon)
+
+            // Cek kupon
             String kupon = txtKodeDiskon.getText().trim();
             double diskonTambahan = 0;
-            
-             if (kupon.equalsIgnoreCase("COOL10")) {
+            if (kupon.equalsIgnoreCase("COOL10")) {
                 diskonTambahan = 10;
             } else if (kupon.equalsIgnoreCase("PROMO5")) {
                 diskonTambahan = 5;
@@ -389,26 +395,33 @@ public class PenghitungDiskonFrame extends javax.swing.JFrame {
             } else if (kupon.equalsIgnoreCase("HOT15")) {
                 diskonTambahan = 15;
             }
-             
+
+            // Hitung total diskon
             double totalDiskon = diskon + diskonTambahan;
-            if (totalDiskon > 80) totalDiskon = 80; // batas maksimum diskon
+            if (totalDiskon > 80) totalDiskon = 80; // maksimal 80%
 
             double jumlahDiskon = hargaAsli * totalDiskon / 100;
             double hargaAkhir = hargaAsli - jumlahDiskon;
-            
-            DecimalFormat df = new DecimalFormat("#,###.000");
-            txtTotalDiskon.setText("Rp. " + totalDiskon + "%");
-            txtHargaAkhir.setText("Rp. " + df.format(hargaAkhir));
-            txtPenghematan.setText("Rp. " + df.format(jumlahDiskon));
-            
-             // Tambahkan ke riwayat
+
+            // Format hasil tampilan agar tetap pakai titik ribuan
+            DecimalFormatSymbols symbolsOut = new DecimalFormatSymbols();
+            symbolsOut.setGroupingSeparator('.');
+            symbolsOut.setDecimalSeparator(',');
+            DecimalFormat dfTampil = new DecimalFormat("#,###");
+            dfTampil.setDecimalFormatSymbols(symbolsOut);
+
+            txtTotalDiskon.setText(totalDiskon + "%");
+            txtHargaAkhir.setText("Rp. " + dfTampil.format(hargaAkhir));
+            txtPenghematan.setText("Rp. " + dfTampil.format(jumlahDiskon));
+
+            // Tambahkan ke riwayat
             txtAreaRiwayat.append(String.format(
                 "Harga: Rp %s | Diskon: %.0f%% | Akhir: Rp %s | Kupon: %s\n",
-                df.format(hargaAsli), totalDiskon, df.format(hargaAkhir),
+                dfTampil.format(hargaAsli), totalDiskon, dfTampil.format(hargaAkhir),
                 (kupon.isEmpty() ? "-" : kupon.toUpperCase())
             ));
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Masukkan harga dalam angka!", "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Masukkan harga dalam format angka yang benar!", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnHitungActionPerformed
 
