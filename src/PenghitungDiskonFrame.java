@@ -82,16 +82,16 @@ public class PenghitungDiskonFrame extends javax.swing.JFrame {
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGap(116, 116, 116)
+                .addGap(141, 141, 141)
                 .addComponent(labelJudul)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addContainerGap()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                .addContainerGap(8, Short.MAX_VALUE)
                 .addComponent(labelJudul)
-                .addContainerGap(8, Short.MAX_VALUE))
+                .addContainerGap())
         );
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
@@ -111,6 +111,11 @@ public class PenghitungDiskonFrame extends javax.swing.JFrame {
         });
 
         txtHargaAsli.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtHargaAsli.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                txtHargaAsliFocusGained(evt);
+            }
+        });
 
         sliderDiskon.setBackground(new java.awt.Color(255, 204, 204));
         sliderDiskon.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -391,7 +396,7 @@ public class PenghitungDiskonFrame extends javax.swing.JFrame {
             double jumlahDiskon = hargaAsli * totalDiskon / 100;
             double hargaAkhir = hargaAsli - jumlahDiskon;
             
-            DecimalFormat df = new DecimalFormat("#,###.00");
+            DecimalFormat df = new DecimalFormat("#,###.000");
             txtTotalDiskon.setText("Rp. " + totalDiskon + "%");
             txtHargaAkhir.setText("Rp. " + df.format(hargaAkhir));
             txtPenghematan.setText("Rp. " + df.format(jumlahDiskon));
@@ -431,19 +436,16 @@ public class PenghitungDiskonFrame extends javax.swing.JFrame {
         txtKodeDiskon.setText("");
         cmbDiskon.setSelectedIndex(0); // kembali ke "Pilih"
         sliderDiskon.setValue(0);       
-        
-        labelTotalAkhir.setText("Harga Akhir: Rp -");
-        labelPenghematan.setText("Hemat: Rp -");
-        if (labelTotalDiskon != null) {
-            labelTotalDiskon.setText("Total Diskon: -");
-        }
-        
         txtTotalDiskon.setText("");
         txtPenghematan.setText("");
         txtHargaAkhir.setText("");
         txtAreaRiwayat.setText("");
         txtHargaAsli.requestFocus();
     }//GEN-LAST:event_btnResetActionPerformed
+
+    private void txtHargaAsliFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtHargaAsliFocusGained
+        txtHargaAsli.setText("");        // TODO add your handling code here:
+    }//GEN-LAST:event_txtHargaAsliFocusGained
 
     /**
      * @param args the command line arguments
